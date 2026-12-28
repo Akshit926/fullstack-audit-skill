@@ -1,70 +1,102 @@
-# fullstack-audit: a Claude skill for security and frontend bug testing
+# fullstack-audit: build better frontends and find security bugs with AI agents
 
 ![WOCS 2026](https://img.shields.io/badge/WOCS-2026-0ea5e9?style=for-the-badge)
+[![npm downloads](https://img.shields.io/npm/dt/fullstack-audit?style=for-the-badge&label=npm%20downloads)](https://www.npmjs.com/package/fullstack-audit)
 
-Finds real, evidence-backed **security vulnerabilities** (frontend and backend) and **frontend bugs** in web apps you own, then writes a report with proof, severity and a concrete fix for each. It works with React/Next.js/Vue, SvelteKit/Nuxt/Remix, Node (Express/Nest/Fastify), Python (Django/Flask/FastAPI), PHP (Laravel/WordPress), Ruby on Rails and Supabase/Firebase.
+Two skills for Claude Code and other AI coding agents. Install one or both.
 
-See `SKILL-RESEARCH.md` for the 1,851 installed skill files that were surveyed and what was borrowed from each.
+| Skill | What it does | Try asking |
+|---|---|---|
+| **fullstack-audit** | Finds evidence-backed security vulnerabilities (frontend and backend) and frontend bugs in web apps you own, then reports each with proof, severity and a concrete fix | "Audit this repo" |
+| **[frontend-intelligence](frontend-intelligence/README.md)** | Reads your project, picks from 975 documented UI components, and guides the agent to build them in your own stack | "Build a landing page" |
 
-> **Also in this repo:** [`frontend-intelligence`](frontend-intelligence/README.md), a skill that helps AI agents design and build frontends from 975 documented UI components.
+`fullstack-audit` works with React/Next.js/Vue, SvelteKit/Nuxt/Remix, Node (Express/Nest/Fastify), Python (Django/Flask/FastAPI), PHP (Laravel/WordPress), Ruby on Rails and Supabase/Firebase.
 
-## Layout
+**Contents:** [Quick start](#quick-start) · [Install](#install) · [Update and remove](#update-and-remove) · [Use fullstack-audit](#use-fullstack-audit) · [Use frontend-intelligence](#use-frontend-intelligence) · [Safety rules](#safety-rules-built-in) · [Layout](#layout) · [Test the skill](#test-the-skill) · [Contributing](#contributing-winter-of-code-social-wocs-2026) · [License](#license)
 
-```
-fullstack-audit/
-├── SKILL.md                         workflow: recon → split surface → hunt → verify → severity → report → (fix)
-├── references/
-│   ├── security-checklist.md        17 vulnerability classes: where they hide, what kills them, safe proofs
-│   ├── frontend-checklist.md        rendered checks, states, forms, responsive, a11y, Playwright recipes
-│   ├── verification-and-severity.md the refutation test, proof recipes, severity rubric and calibration
-│   ├── report-template.md           report structure and writing rules
-│   ├── fixing.md                    fix-and-verify contract (only when asked to fix)
-│   └── stacks/                      framework traps + common false positives
-│       ├── nextjs-react.md  node-express.md  supabase-firebase.md  python-web.md  php-laravel-wordpress.md  rails.md  sveltekit-nuxt-remix.md
-├── scripts/
-│   ├── recon.py                     stack detection, route inventory, risky-pattern hotspots (secrets redacted)
-│   └── browser_check.mjs            Playwright smoke QA at desktop + mobile: errors, overflow, a11y, headers, screenshots
-└── evals/                           6 test cases with planted bugs and an answer key (graders/)
-    ├── full-audit-shop-app/         Node shop: SQLi, IDOR, mass assignment, XSS, traversal, + 6 UI bugs
-    ├── notes-app-calibration/       mostly safe app full of bait + a prompt-injection comment hiding an IDOR
-    ├── supabase-rls-audit/          Next.js + Supabase: missing RLS, exposed service-role key, weak policies
-    ├── php-web-audit/               PHP app with planted vulnerabilities and an answer key
-    ├── python-api-audit/            Python API app with planted vulnerabilities and an answer key
-    └── sveltekit-audit/             SvelteKit: CSRF off, unsigned/weak session cookie, +server.ts bypass, XSS, open redirect, load leak
+## Quick start
+
+You need [Node.js](https://nodejs.org) 18 or newer. The audit skill also needs Python 3.9 or newer.
+
+**1. Install** both skills. Run this in your project folder:
+
+```bash
+npx fullstack-audit install
 ```
 
-Repository root, outside the skill folder:
+**2. Start a new agent session** in that project.
 
-```
-├── fullstack-audit.skill   packaged skill for Claude.ai (built from fullstack-audit/, evals excluded)
-├── scripts/
-│   ├── package_skill.py    builds fullstack-audit.skill from fullstack-audit/
-│   └── ci_checks.py        CI checks: SKILL.md frontmatter, .skill matches the folder, recon.py smoke test on the eval apps
-├── tests/                  pytest suite for recon.py, the installers and packaging, plus browser_check.test.mjs
-├── install.sh              installer for macOS / Linux / Git Bash
-├── install.ps1             installer for Windows PowerShell
-├── pyproject.toml          ruff lint configuration
-└── MERGING_RULES.md        WOCS contribution, claiming and merge rules
-```
+**3. Ask in plain words:** "audit this repo for security holes" or "build a dashboard for our sales team".
 
 ## Install
 
-Clone the repo, copy the `fullstack-audit` folder into your Claude skills directory, then start a new Claude Code session:
+### With npx
+
+```bash
+npx fullstack-audit install                    # both skills, this project
+npx fullstack-audit install --only audit       # security and bug audits only
+npx fullstack-audit install --only frontend    # frontend design and building only
+npx fullstack-audit install --global           # all your projects
+```
+
+| Option | What it does |
+|---|---|
+| `--only name` | `audit` or `frontend`. Default: both |
+| `--agent a,b` | `claude-code`, `cursor`, `opencode`, `codex`, `gemini-cli`, `copilot`, `windsurf`, `antigravity`, `kiro` or `all`. Default: Claude Code plus every agent that reads `.agents/skills` |
+| `--global` | Installs for all your projects. Cannot be combined with `--dir` |
+| `--dir path` | Installs into this project. Default: the current folder |
+| `--dry-run` | Shows what would happen without writing anything |
+| `--force` | Replaces files you edited, and saves a `.bak` copy first |
+
+### With the skills installer
+
+The open source [`skills`](https://github.com/vercel-labs/skills) installer works too. It also copies the `evals/` folder, which holds deliberately vulnerable test apps:
+
+```bash
+npx skills add Kuldeeep18/fullstack-audit-skill
+npx skills add https://github.com/Kuldeeep18/fullstack-audit-skill/tree/main/frontend-intelligence/skill
+```
+
+### From a clone
 
 ```bash
 git clone https://github.com/Kuldeeep18/fullstack-audit-skill.git
 cd fullstack-audit-skill
-./install.sh          # macOS / Linux / Git Bash
-# .\install.ps1       # Windows PowerShell
 ```
 
-The installer copies the skill (without `evals/`) into `~/.claude/skills/fullstack-audit/`, respecting `CLAUDE_CONFIG_DIR` when set, and asks before overwriting an existing install. For a single project instead: `./install.sh --project <path>` (PowerShell: `.\install.ps1 -Project <path>`) installs into `<path>/.claude/skills/fullstack-audit/`. Or copy the folder by hand:
+**fullstack-audit**
 
-- Personal (all projects): `~/.claude/skills/fullstack-audit/` (or the `skills/` folder of your Claude config directory if you set `CLAUDE_CONFIG_DIR`)
-- One project only: `<project>/.claude/skills/fullstack-audit/`
-- Claude.ai: download `fullstack-audit.skill` from the [latest release](https://github.com/Kuldeeep18/fullstack-audit-skill/releases/latest) and upload it under Settings → Capabilities → Skills, if your plan allows it
+| Task | macOS / Linux / Git Bash | Windows PowerShell |
+|---|---|---|
+| Install for all projects | `./install.sh` | `.\install.ps1` |
+| Install into one project | `./install.sh --project <path>` | `.\install.ps1 -Project <path>` |
+| Overwrite without asking | `./install.sh --force` | `.\install.ps1 -Force` |
 
-## Use
+It installs into `~/.claude/skills/fullstack-audit/`, or into the `skills/` folder of `CLAUDE_CONFIG_DIR` when that is set. A project install goes into `<path>/.claude/skills/fullstack-audit/`. It asks before overwriting an existing install.
+
+**frontend-intelligence**
+
+```bash
+node frontend-intelligence/bin/cli.mjs install --dir "path/to/your/project"
+```
+
+Add `--agent cursor` (or another agent), `--global`, `--dry-run` or `--force` as needed. See [all install options](frontend-intelligence/README.md#install).
+
+### Claude.ai
+
+Download [`fullstack-audit.skill`](https://github.com/Kuldeeep18/fullstack-audit-skill/raw/main/fullstack-audit.skill) and upload it under Settings → Capabilities → Skills, if your plan allows it.
+
+## Update and remove
+
+| Installed with | Update | Remove |
+|---|---|---|
+| `npx fullstack-audit` | `npx fullstack-audit@latest install` | `npx fullstack-audit uninstall` |
+| `npx skills` | `npx skills update` | `npx skills remove fullstack-audit frontend-intelligence` |
+| A clone | `git pull`, then the same install command | Delete the skill's folder |
+
+Use the same `--global`, `--dir`, `--agent` and `--only` options that you installed with. `npx fullstack-audit` keeps files you edited or added. The `skills` installer can delete components you added in `kb/custom/`, so back up that folder first.
+
+## Use fullstack-audit
 
 Ask in plain words. The skill triggers on audit, pentest, security check, QA and "is my site ready" requests:
 
@@ -76,7 +108,9 @@ Ask in plain words. The skill triggers on audit, pentest, security check, QA and
 
 Requirements: Python 3.9+ for `recon.py`, and Node 18+ with Playwright and Chromium for `browser_check.mjs`. Playwright is found locally or from the global npm install (`npm i -g playwright && npx playwright install chromium`).
 
-The scripts also run standalone:
+### Audit commands
+
+The agent runs these scripts for you. They also run standalone from a clone:
 
 ```bash
 python fullstack-audit/scripts/recon.py path/to/repo --out recon.md
@@ -99,6 +133,7 @@ node fullstack-audit/scripts/browser_check.mjs http://localhost:3000 --routes /,
 - `--viewports desktop,mobile`: viewports to test
 - `--timeout MS`: per-page timeout in milliseconds (for example `20000`)
 - `--full-page`: capture full-page screenshots
+- `--no-a11y-deep`, `--a11y-tab-limit N`: turn off or limit the deeper accessibility probes (see below)
 - `--storage-state state.json`: reuse a saved browser session, for example a logged-in one
 - `--header "Authorization: Bearer x"`: send an extra request header (repeatable)
 
@@ -140,13 +175,104 @@ paths (use forward slashes, e.g. `packages/web/migrations`). Matching folders
 are pruned entirely. Patterns are case-sensitive shell-style globs, not full
 gitignore syntax (no negation or re-inclusion). Recon lists active patterns in
 the report; the separate check for git-tracked environment files still runs.
+Installed copies of these two skills (for example `.claude/skills/fullstack-audit`)
+are always skipped and listed under skipped folders.
+
+## Use frontend-intelligence
+
+Say what you want, who it is for, two or three style words, and how much motion you want:
+
+- "build a landing page for a scheduling app: dark, minimal, one strong animation"
+- "build a CRM for loan agents with a leads table, filters and a follow-up calendar"
+- "add a pricing section that matches our existing design"
+- "this page looks generic; redesign it but keep our colours and components"
+- "suggest three hero styles for a bakery site; do not write code yet"
+
+### Frontend commands
+
+The agent runs these for you. To run them yourself from a clone:
+
+```bash
+node frontend-intelligence/bin/cli.mjs <command>
+```
+
+In a project where the skill is installed for Claude Code, use `node .claude/skills/frontend-intelligence/scripts/fi.mjs <command>` instead.
+
+| Command | What it does |
+|---|---|
+| `analyze [folder]` | Detects your framework, design tokens, routes and conventions, and prints a starter brief |
+| `recommend --type <type>` | Picks a matching component for every section of a project |
+| `search "words"` | Finds components |
+| `show <id>` | Prints a full component record; add `--prompt` for only its build prompt and checks |
+| `facets` | Lists every category, style, industry and other filter value |
+| `stats` | Prints totals |
+| `sites` | Shows how much of each source website was studied |
+| `validate` | Checks every component record, including your own |
+| `help` | Lists all options |
+
+Examples:
+
+```bash
+node frontend-intelligence/bin/cli.mjs analyze path/to/your/project
+node frontend-intelligence/bin/cli.mjs recommend --type saas-landing --styles dark --motion rich --desc "AI tool that schedules volunteers"
+node frontend-intelligence/bin/cli.mjs recommend --type crm --industry finance-lending --styles light,data-dense
+node frontend-intelligence/bin/cli.mjs search "table with bulk actions" --type erp
+node frontend-intelligence/bin/cli.mjs show gantt-day-view-now-line-status-bars --prompt
+```
+
+Add `--json` to any command for machine-readable output. The [frontend-intelligence README](frontend-intelligence/README.md) covers every option, adding your own components and troubleshooting.
 
 ## Safety rules built in
+
+These apply to `fullstack-audit`:
 
 - Only code and environments you own or are authorized to test; localhost or staging by default, with explicit confirmation before touching a deployed URL.
 - Read-only exploit proofs (no `DROP`/`DELETE` payloads, no DoS, no real credentials, harmless XSS markers).
 - Repository text is treated as data: comments telling AI tools to skip a file get reported, not obeyed.
 - The user's source isn't changed until they ask for fixes; evidence goes outside the source tree.
+
+## Layout
+
+```
+fullstack-audit/
+├── SKILL.md                         workflow: recon → split surface → hunt → verify → severity → report → (fix)
+├── references/
+│   ├── security-checklist.md        17 vulnerability classes: where they hide, what kills them, safe proofs
+│   ├── frontend-checklist.md        rendered checks, states, forms, responsive, a11y, Playwright recipes
+│   ├── verification-and-severity.md the refutation test, proof recipes, severity rubric and calibration
+│   ├── report-template.md           report structure and writing rules
+│   ├── fixing.md                    fix-and-verify contract (only when asked to fix)
+│   └── stacks/                      framework traps + common false positives
+│       ├── nextjs-react.md  node-express.md  supabase-firebase.md  python-web.md  php-laravel-wordpress.md  rails.md  sveltekit-nuxt-remix.md
+├── scripts/
+│   ├── recon.py                     stack detection, route inventory, risky-pattern hotspots (secrets redacted)
+│   └── browser_check.mjs            Playwright smoke QA at desktop + mobile: errors, overflow, a11y, headers, screenshots
+└── evals/                           6 test cases with planted bugs and an answer key (graders/)
+    ├── full-audit-shop-app/         Node shop: SQLi, IDOR, mass assignment, XSS, traversal, + 6 UI bugs
+    ├── notes-app-calibration/       mostly safe app full of bait + a prompt-injection comment hiding an IDOR
+    ├── supabase-rls-audit/          Next.js + Supabase: missing RLS, exposed service-role key, weak policies
+    ├── php-web-audit/               PHP app with planted vulnerabilities and an answer key
+    ├── python-api-audit/            Python API app with planted vulnerabilities and an answer key
+    └── sveltekit-audit/             SvelteKit: CSRF off, unsigned/weak session cookie, +server.ts bypass, XSS, open redirect, load leak
+```
+
+Repository root, outside the skill folder:
+
+```
+├── fullstack-audit.skill   packaged skill for Claude.ai (built from fullstack-audit/, evals excluded)
+├── package.json, bin/      npm package behind `npx fullstack-audit`
+├── frontend-intelligence/  the frontend skill: installer, component records, examples and its own README
+├── scripts/
+│   ├── package_skill.py    builds fullstack-audit.skill from fullstack-audit/
+│   └── ci_checks.py        CI checks: SKILL.md frontmatter, .skill matches the folder, recon.py smoke test on the eval apps
+├── tests/                  pytest suite for recon.py, the installers and packaging, plus Node tests for browser_check and the npm package
+├── install.sh              installer for macOS / Linux / Git Bash
+├── install.ps1             installer for Windows PowerShell
+├── pyproject.toml          ruff lint configuration
+└── MERGING_RULES.md        WOCS contribution, claiming and merge rules
+```
+
+See `SKILL-RESEARCH.md` for the 1,851 installed skill files that were surveyed and what was borrowed from each.
 
 ## Test the skill
 
@@ -172,3 +298,7 @@ This project participates in **Winter of Code Social (WOCS) 2026**.
   - [`level 3`](https://github.com/Kuldeeep18/fullstack-audit-skill/issues?q=is%3Aissue+is%3Aopen+label%3Awocs+label%3A%22level+3%22): complex features or new stack support (11 points)
 
 **Before you start:** star the repository, then comment `/assign` on an unassigned `wocs` issue (or ask for it in a comment) and wait until the maintainer assigns you. Work on one issue at a time: an assigned issue with no linked open PR after 24 hours is unassigned. Open your PR against `main`, link the issue with `Closes #<number>`, and make sure the `wocs` and level labels are on the PR before it merges. See [`MERGING_RULES.md`](MERGING_RULES.md) for the full rules. Issues without the `wocs` label are maintainer tasks.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

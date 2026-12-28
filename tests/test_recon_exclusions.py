@@ -84,3 +84,17 @@ def test_default_walk_still_skips_builtin_directories(tmp_path):
     assert len(paths) == 7
     assert "node_modules/dependency.js" not in paths
     assert "generated/bundle.js" in paths
+
+
+def test_installed_copies_of_own_skills_are_skipped_and_listed(tmp_path):
+    root = tmp_path / "repo"
+    skipped = (".claude/skills/fullstack-audit", ".agents/skills/frontend-intelligence",
+               "apps/web/.claude/skills/fullstack-audit")
+    kept = (".claude/skills/other-skill/a.js", ".claude/hooks/fullstack-audit/a.js", "skills/fullstack-audit/a.js")
+    for name in (*(f"{folder}/scripts/a.js" for folder in skipped), *kept):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("element.innerHTML = input;\n", encoding="utf-8")
+    _, report = run_recon(root, tmp_path)
+    assert hotspot_paths(report) == set(kept)
+    assert set(skipped) <= set(report["inventory"]["skipped"])

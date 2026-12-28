@@ -49,7 +49,7 @@ const ALIAS = {
   'kiro-cli': 'kiro',
 };
 
-export function resolveTargets({ agent, global: isGlobal, dir } = {}) {
+export function resolveTargets({ agent, global: isGlobal, dir, name = NAME } = {}) {
   const names = !agent
     ? ['claude-code', 'agents', ...(isGlobal ? ['antigravity'] : [])]
     : agent === 'all'
@@ -67,7 +67,7 @@ export function resolveTargets({ agent, global: isGlobal, dir } = {}) {
         `Unknown agent "${n}". Use one of: ${[...Object.keys(TARGETS), ...Object.keys(ALIAS)].join(', ')}, all`,
       );
     const base = isGlobal ? TARGETS[key].global() : path.join(path.resolve(dir || '.'), ...TARGETS[key].project),
-      dest = path.join(base, NAME);
+      dest = path.join(base, name);
     if (seen.has(dest)) seen.get(dest).labels.push(TARGETS[key].label);
     else seen.set(dest, { dest, labels: [TARGETS[key].label] });
   }
@@ -95,15 +95,20 @@ const inside = (dest, rel) => {
   return p.startsWith(path.resolve(dest) + path.sep) ? p : null;
 };
 
-export function installTo(dest, { force = false, dryRun = false, source = SOURCE } = {}) {
-  const old = manifestOf(dest),
+// `ignore` leaves source files out of the copy, by path relative to `source`.
+export function installTo(
+  dest,
+  { force = false, dryRun = false, source = SOURCE, name = NAME, version = VERSION, ignore = () => false } = {},
+) {
+  const files = walk(source).filter(rel => !ignore(rel)),
+    old = manifestOf(dest),
     exists = fs.existsSync(dest) && fs.readdirSync(dest).length > 0;
   if (exists && !old && !force)
     return {
       dest,
       status: 'refused',
       reason: `folder exists and was not created by this installer. --force writes into it and saves a .bak copy of: ${
-        walk(source)
+        files
           .filter(
             rel => fs.existsSync(path.join(dest, rel)) && hash(path.join(dest, rel)) !== hash(path.join(source, rel)),
           )
@@ -111,12 +116,11 @@ export function installTo(dest, { force = false, dryRun = false, source = SOURCE
           .join(', ') || 'nothing (no file would be replaced)'
       }`,
     };
-  const files = walk(source),
-    res = {
+  const res = {
       dest,
       status: old ? 'updated' : 'installed',
       from: old?.version,
-      version: VERSION,
+      version,
       written: 0,
       removed: 0,
       kept: [],
@@ -161,8 +165,7 @@ export function installTo(dest, { force = false, dryRun = false, source = SOURCE
     if (!dryRun) fs.unlinkSync(p);
     res.removed++;
   }
-  if (!dryRun)
-    fs.writeFileSync(path.join(dest, MANIFEST), JSON.stringify({ name: NAME, version: VERSION, files: next }, null, 1));
+  if (!dryRun) fs.writeFileSync(path.join(dest, MANIFEST), JSON.stringify({ name, version, files: next }, null, 1));
   if (dryRun) res.status = `would be ${res.status}`;
   return res;
 }

@@ -47,6 +47,8 @@ SKIP_DIRS = {
     ".parcel-cache", ".angular", "public/build", ".pytest_cache", ".mypy_cache", ".tox",
     "site-packages", ".audit", ".gradle", "Pods", "DerivedData",
 }
+# Installed copies of this repo's own skills: their rule patterns and examples look like findings.
+OWN_SKILL_DIR = re.compile(r"(^|/)\.[\w-]+/skills/(fullstack-audit|frontend-intelligence)$")
 SKIP_FILES = {
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "composer.lock", "poetry.lock",
     "Pipfile.lock", "Gemfile.lock", "bun.lockb", "bun.lock", "go.sum", "Cargo.lock",
@@ -131,7 +133,7 @@ def walk(
         for d in dirnames:
             rel_path = (rel_dir / d).as_posix()
             child = Path(dirpath) / d
-            if d in SKIP_DIRS or rel_path in SKIP_DIRS:
+            if d in SKIP_DIRS or rel_path in SKIP_DIRS or OWN_SKILL_DIR.search(rel_path):
                 if skipped_out is not None:
                     skipped_out.add(d if d in SKIP_DIRS else rel_path)
                 continue

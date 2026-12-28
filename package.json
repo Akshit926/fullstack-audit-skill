@@ -1,0 +1,41 @@
+{
+  "name": "fullstack-audit",
+  "version": "1.0.0",
+  "description": "Two skills for Claude Code and other AI coding agents: audit web apps for security vulnerabilities and frontend bugs, and build better frontends.",
+  "license": "MIT",
+  "author": "Kuldeeep18",
+  "bin": {
+    "fullstack-audit": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "fullstack-audit/SKILL.md",
+    "fullstack-audit/references",
+    "fullstack-audit/scripts/*.py",
+    "fullstack-audit/scripts/*.mjs",
+    "frontend-intelligence/LICENSE",
+    "frontend-intelligence/package.json",
+    "frontend-intelligence/src",
+    "frontend-intelligence/skill"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kuldeeep18/fullstack-audit-skill.git"
+  },
+  "homepage": "https://github.com/Kuldeeep18/fullstack-audit-skill#readme",
+  "bugs": "https://github.com/Kuldeeep18/fullstack-audit-skill/issues",
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "claude-skill",
+    "cursor",
+    "security",
+    "security-audit",
+    "vulnerability-scanner",
+    "frontend",
+    "ui-components"
+  ]
+}

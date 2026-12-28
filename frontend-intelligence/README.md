@@ -35,10 +35,10 @@ cd fullstack-audit-skill/frontend-intelligence
 node bin/cli.mjs install --dir "path/to/your/project"
 ```
 
-**Option 3: from npm.** Available once the package is published:
+**Option 3: from npm.** The [`fullstack-audit`](../README.md#install) package holds this skill too:
 
 ```bash
-npx frontend-intelligence install
+npx fullstack-audit install --only frontend
 ```
 
 Options for `install` in options 2 and 3:
@@ -89,7 +89,6 @@ Your agent runs these for you, and you can run them yourself. Use whichever form
 ```bash
 node .claude/skills/frontend-intelligence/scripts/fi.mjs <command>   # in a project with the skill (Claude Code)
 node bin/cli.mjs <command>                                           # in a clone
-npx frontend-intelligence <command>                                  # from npm, once published
 ```
 
 The examples below show only the part after that.

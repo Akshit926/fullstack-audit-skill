@@ -39,3 +39,6 @@ jobs:
       # browser download needed for any of these.
       - name: Skill checks
         run: python scripts/ci_checks.py
+
+      - name: npm package tests
+        run: node --test tests/npm_package.test.mjs
