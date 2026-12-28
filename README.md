@@ -6,6 +6,8 @@ Finds real, evidence-backed **security vulnerabilities** (frontend and backend) 
 
 See `SKILL-RESEARCH.md` for the 1,851 installed skill files that were surveyed and what was borrowed from each.
 
+> **Also in this repo:** [`frontend-intelligence`](frontend-intelligence/README.md), a skill that helps AI agents design and build frontends from 975 documented UI components.
+
 ## Layout
 
 ```
