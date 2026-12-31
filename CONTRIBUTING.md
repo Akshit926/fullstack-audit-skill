@@ -2,15 +2,19 @@
 
 Thanks for helping! This project participates in Winter of Code Social (WOCS) 2026.
 
-## Contribution workflow: Star → Issue → PR → Merge
+## Contribution workflow: Try the skill → Issue → PR → Merge
 
-1. **Star** this repository. We require starring before merging PRs across our repos.
+1. **Try the skill first:** Install and run the published package locally with
+   `npx fullstack-audit install` (see [Install and run the skill](#install-and-run-the-skill-recommended-before-contributing))
+   so you experience how the skill works end-to-end (and help test real-world installs & downloads).
 2. **Issue:** either
    - claim an existing open issue by commenting `/assign` (max 1 open assigned
-     issue at a time), or
+     issue at a time; starring `Kuldeeep18/fullstack-audit-skill` is appreciated
+     but **optional** here — non-stargazers can claim issues too), or
    - open a new issue describing your change.
-3. **PR:** fork the repo, create a branch from `main`, make your change, and open
-   a PR against `main` that references the issue with `Closes #<issue-number>`.
+3. **PR:** fork the repo, create a branch from `main`, make your change (keep
+   `frontend-intelligence/` untouched), and open a PR against `main` that
+   references the issue with `Closes #<issue-number>`.
 4. **Merge:** a maintainer reviews and merges. Each contributor can have at most
    2 merged PRs per day.
 
@@ -44,6 +48,30 @@ are **not** counted.
 To create your branch:
 
     git checkout -b my-change
+
+## Install and run the skill (Recommended before contributing)
+
+Before opening your first PR, install and run the published skill via npm in a
+scratch directory or test app (such as `fullstack-audit/evals/full-audit-shop-app/files`):
+
+```bash
+# Install both skills into your workspace (.claude/skills/, etc.)
+npx fullstack-audit install
+
+# Or install only the security audit skill
+npx fullstack-audit install --only audit
+```
+
+If you use the Skills CLI, you can also run:
+
+```bash
+npx skills add Kuldeeep18/fullstack-audit-skill
+```
+
+Once installed, start a new coding agent session in that directory and run the
+skill by asking in plain words: `"audit this repo for security holes"`.
+Running the real install command locally verifies packaging end-to-end and
+helps keep npm skill downloads growing.
 
 ## Requirements
 
@@ -89,6 +117,8 @@ The argument-validation test always runs. The browser test skips only if Playwri
 
 - Open your PR against `main` and link the issue with `Closes #<issue-number>`.
 - Keep each PR small and focused on one issue.
+- Leave `frontend-intelligence/` completely untouched.
+- Try your change alongside a real `npx fullstack-audit install` workflow if you edit `fullstack-audit/`.
 - Fill in the PR template checklist.
 - If you change anything in `fullstack-audit/`, repackage `fullstack-audit.skill`
   (see below).
